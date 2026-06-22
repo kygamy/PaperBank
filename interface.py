@@ -22,37 +22,41 @@ while True:
             print("\n", "-=" * 8, "Por favor digite um numero valido!", "-=" * 8)
 
         if servico == 1:
-            nome = input("Digite o nome do usuário: ")
-            if nome in usuarios:
-                print("\n", "-=" * 8, "Usuário já existe!", "-=" * 8, "\n")
-            else:
-                usuarios[nome] = PaperBank(nome, 0)
-                Dados.salvar_usuarios(usuarios)
-                print(
-                    "\n",
-                    "-=" * 8,
-                    f"Usuário {nome} criado com sucesso!",
-                    "-=" * 8,
-                    "\n",
-                )
+            while True:
+                nome = input("Digite o nome do usuário: ")
+
+                if not nome.replace(" ", "").isalpha():
+                    print("\n", "-=" * 8,"Nome inválido! Use apenas letras.", "-=" * 8)
+                else:
+                    id_usuario = PaperBank.gerarID(usuarios)
+                    usuarios[id_usuario] = PaperBank(id_usuario, nome, 0)
+                    Dados.salvar_usuarios(usuarios)
+                    print(
+                        "\n",
+                        "-=" * 8,
+                        f"Usuário {nome} criado com sucesso!",
+                        "-=" * 8,
+                        "\n",
+                        )
+                    break
 
         elif servico == 2:
             print("\n" + "-" * 30)
-            print(f"{'Usuário':<15} | {'Saldo':>10}")
+            print(f"{'ID':>3} | {'Usuário':<15} | {'Saldo':>5}")
             print("-" * 30)
 
             for usuario in usuarios.values():
-                print(f"{usuario.nome:<15} | R${usuario.saldo:>8.2f}")
+                print(f"{usuario.id:03d} | {usuario.nome:<15} | R$ {usuario.saldo:>2.2f}")
 
             print("-" * 30)
 
         elif servico == 3:
-            nome = input("Digite o nome do usuário: ")
-            if nome in usuarios:
-                usuario_atual = usuarios[nome]
-                print("\n", "-=" * 8, f"Usuário {nome} selecionado!", "-=" * 8, "\n")
+            id_usuario = int(input("Digite o ID do usuário: "))
+            if id_usuario in usuarios:
+                usuario_atual = usuarios[id_usuario]
+                print("\n", "-=" * 8, f"Usuário {id_usuario:03d} selecionado!", "-=" * 8, "\n")
             else:
-                print("\n", "-=" * 8, "Usuário não encontrado!", "-=" * 8, "\n")
+                print("\n", "-=" * 8, "ID não encontrado! Tente consultar o ID do usuario desejado digitando [2]!", "-=" * 8, "\n")
 
         elif servico == 4:
             if usuario_atual is None:
@@ -67,21 +71,24 @@ while True:
             if usuario_atual is None:
                 print("\n", "-=" * 8, "Selecione um usuário primeiro!", "-=" * 8, "\n")
                 continue
-
             valor = float(input("Valor do saque: "))
-            usuario_atual.saque(valor)
-            Dados.salvar_usuarios(usuarios)
+            if valor > usuario_atual.saldo:
+                print("\n", "-=" * 8, "ERRO!!! SALDO INDISPONIVEL!", "-=" * 8, "\n")
+                continue
+            else:
+                usuario_atual.saque(valor)
+                Dados.salvar_usuarios(usuarios)
 
         elif servico == 6:
             if usuario_atual is None:
                 print("\n", "-=" * 8, "Selecione um usuário primeiro!", "-=" * 8, "\n")
                 continue
             confirm = input(
-                f"Tem certeza que deseja excluir {usuario_atual}?[S/N]:"
+                f"Tem certeza que deseja excluir {usuario_atual.nome}?[S/N]:"
             ).upper()
             while True:
                 if confirm == "S":
-                    del usuarios[usuario_atual.nome]
+                    del usuarios[usuario_atual.id]
                     Dados.salvar_usuarios(usuarios)
                     print(
                         "\n",
